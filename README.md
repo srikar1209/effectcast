@@ -2,7 +2,7 @@
 
 Pick, plan, run, and forecast A/B tests. Built by [Srikar Setty](https://github.com/srikar1209), MS student in Data Analytics and Computational Social Science at UMass Amherst.
 
-**Live demo:** [open the app](https://effectcast-hmwiu67x4ufejo6k7dvxxu.streamlit.app/) (free hosting, so the first load can take a minute)
+**Live demo:** [effectcast.streamlit.app](https://effectcast.streamlit.app/) (free hosting, so the first load can take a minute)
 
 ## Motivation
 
@@ -24,7 +24,7 @@ EffectCast helps at every step of a test:
 
 Forecasts come as a **range, not a single number**. For every main result, I locked the rules in a file before running the final test (see [`preregistration/`](preregistration)).
 
-<a href="https://effectcast-hmwiu67x4ufejo6k7dvxxu.streamlit.app/"><img src="images/app_preview.png" width="600" alt="The EffectCast app"></a>
+<a href="https://effectcast.streamlit.app/"><img src="images/app_preview.png" width="600" alt="The EffectCast app"></a>
 
 ## Methodology
 
@@ -156,7 +156,7 @@ See [docs/APP_GUIDE.md](docs/APP_GUIDE.md) for every tab, every command, and the
 
 ## Deployment (Streamlit Community Cloud)
 
-The [live demo](https://effectcast-hmwiu67x4ufejo6k7dvxxu.streamlit.app/) runs this way, for free.
+The [live demo](https://effectcast.streamlit.app/) runs this way, for free.
 
 1. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
 2. Create an app from this repo: branch `main`, main file `ui/app.py`.
