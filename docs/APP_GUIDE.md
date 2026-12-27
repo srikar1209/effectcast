@@ -1,6 +1,6 @@
 # App guide
 
-How to use the app and the command line. Start the app from the repo root:
+How to use the app and the command line. Try it online: [live demo](https://effectcast-hmwiu67x4ufejo6k7dvxxu.streamlit.app/). Or start it from the repo root:
 
 ```bash
 python -m pip install -e ".[app]"
