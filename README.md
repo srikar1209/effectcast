@@ -180,3 +180,7 @@ pytest -q                            # 64 tests (2 are skipped without the data)
 - Russo et al. (2018), a tutorial on Thompson sampling
 
 Each report has its full reference list.
+
+## License
+
+The code is under the [MIT License](LICENSE). The ASOS and Upworthy datasets belong to their authors and have their own terms.
