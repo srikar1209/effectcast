@@ -1,0 +1,20 @@
+{
+  "frozen_at_utc": "2026-12-24T19:36:11",
+  "rule": "Pre-launch planner and its validation fixed BEFORE running on real ASOS data. Only a smoke test on 4 fake tests (with a 20-population library) was run, to catch bugs. Do not change after seeing ASOS results.",
+  "what_is_predicted": "for each ASOS experiment, before launch, using only other experiments: (Q1) users and buy rate over time, (Q2) noise of the relative effect at 10/25/50/75% of the test, (Q3) 80% range for how far the observed effect still moves from that look to the end",
+  "inputs_known_before_launch": "planned schedule (time points), planned total users (final count), baseline buy rate (final control rate, as a company's historical estimate)",
+  "synthetic_population": "library = shopper numbers fitted to every OTHER experiment's full control curve (new rules + arrivals); each is re-run on the new schedule; prediction = median across the library, band = 10th to 90th percentile",
+  "move_range": "mixture over library populations x fade grid of Normal(0, tau_lift^2 dL^2 + tau_boost^2 dB^2 + se_look^2 - se_end^2); tau values = Stage 5 leave-one-experiment-out choices",
+  "baselines": "Standard calculator (linear users, constant rate, noise-only range); Past tests, no model (median curves of other experiments in relative time; noise range times a factor learned per look on other experiments)",
+  "primary_comparisons": "Q1 users error (mean absolute, % of final) vs both baselines, paired by experiment; Q3 interval score at the 25% look vs both baselines, paired by series, bootstrap by experiment",
+  "secondary": "Q1 buy-rate error, users band coverage, Q2 noise error, Q3 at 10/50/75% looks, coverage and width",
+  "code_hashes": {
+    "effectcast/prelaunch.py": "5102a653c8cf",
+    "scripts/validate_test_planner.py": "fc988e6da5c6"
+  },
+  "code_hashes_when_frozen": {
+    "effectcast/prelaunch.py": "5102a653c8cf",
+    "scripts/day7_prelaunch.py": "428ea00632ae"
+  },
+  "rename_note": "On 2026-12-27 files were renamed for readability. File names and 'Day N' labels (now 'Stage N') changed inside these files and nothing else. 'code_hashes_when_frozen' keeps the original names and fingerprints; 'code_hashes' has the same files, in the same order, after renaming."
+}

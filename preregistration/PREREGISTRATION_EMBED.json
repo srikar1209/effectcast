@@ -1,0 +1,24 @@
+{
+  "frozen_at_utc": "2026-12-25T20:37:07",
+  "rule": "Embedding comparison fixed BEFORE any script scored the confirmatory or holdout files with embeddings. Settings chosen by 5-fold CV on the exploratory file only (the grid was widened once, on exploratory data, because the first best value sat at its edge). Only headline text from the other files was embedded, never their clicks.",
+  "embedding_model": "BAAI/bge-small-en-v1.5 via fastembed (ONNX, CPU), unit-length 384-number vectors",
+  "model": "Stage 8 pairwise logistic regression plus (embedding B - embedding A), each difference scaled to sd 1 on training pairs and multiplied by embed_weight; settings in results/embedding_picker_settings.json",
+  "primary": "confirmatory file, both models trained on exploratory only: clear-pair accuracy (|z| >= 1.96, each test counts once), text+embeddings minus the frozen Stage 8 text model, paired by test, bootstrap over tests and sign test",
+  "secondary": "all-pair accuracy, log loss, calibration gap, unseen headlines, comparison with the older-headline rule; holdout scored once with both models trained on exploratory + confirmatory",
+  "note": "The Stage 8 results on the confirmatory and holdout files were already known when this comparison was designed; the comparison itself was not run before freezing.",
+  "code_hashes": {
+    "effectcast/headlines_embed.py": "bab98e9dc60e",
+    "scripts/embed_headlines.py": "5cd6b1db319f",
+    "scripts/develop_embedding_picker.py": "cb3de7684bc9",
+    "scripts/evaluate_embedding_picker.py": "9b778d732358",
+    "results/embedding_picker_settings.json": "ffcaeaae9074"
+  },
+  "code_hashes_when_frozen": {
+    "effectcast/headlines_embed.py": "bab98e9dc60e",
+    "scripts/day9_embed_headlines.py": "74ca3305f280",
+    "scripts/day9_embed_dev.py": "3771265062f0",
+    "scripts/day9_embed_test.py": "3c04bbf00647",
+    "results/day9_embed_choice.json": "ffcaeaae9074"
+  },
+  "rename_note": "On 2026-12-27 files were renamed for readability. File names and 'Day N' labels (now 'Stage N') changed inside these files and nothing else. 'code_hashes_when_frozen' keeps the original names and fingerprints; 'code_hashes' has the same files, in the same order, after renaming."
+}

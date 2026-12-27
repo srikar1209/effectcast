@@ -1,0 +1,24 @@
+# Data files (download them, see data/README.md)
+data/*
+!data/README.md
+
+# Outputs
+outputs/
+lenient/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+.venv/
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Mac
+.DS_Store

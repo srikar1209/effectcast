@@ -1,0 +1,22 @@
+{
+  "frozen_at_utc": "2026-12-26T05:08:26",
+  "rule": "Bandit, simulator, competitors and scoring fixed BEFORE any script ran the bandit on the confirmatory or holdout files. Developed on the exploratory file with out-of-fold picker scores; the test script was smoke-tested on splits of the exploratory file only.",
+  "simulation": "true click rates = 20 draws per real test from the beliefs given all its real clicks (cold prior, picker not used); same visitors as the real test; the split can change 50 times; score = expected clicks",
+  "methods": "Normal A/B test (equal split to the end); Test then ship (equal split for 30% of traffic, then the leader; 30% tuned on exploratory); Picker only; Bandit cold start; Bandit + text picker; Bandit + embedding picker; Best possible",
+  "primary": "Holdout, full real traffic, extra clicks relative to a normal A/B test, each test counts once, bootstrap over tests: (1) Bandit + embedding picker vs Normal A/B test, (2) Bandit + embedding picker vs Bandit cold start",
+  "secondary": "vs Test then ship; text picker; 10/25/50% traffic; right headline kept at the end; stress tests (clicks fade to half, novelty on a weaker headline, shuffled picker scores, 10 updates, raw click rates as truth); confirmatory file with everything learned from exploratory only",
+  "note": "The picker's accuracy on the confirmatory and holdout files was already known (Days 8 and 9). The bandit had not been run on them.",
+  "code_hashes": {
+    "effectcast/bandit.py": "6a3454a8e6fd",
+    "scripts/develop_bandit.py": "8c3541b06b5a",
+    "scripts/evaluate_bandit.py": "da9f8505e12e",
+    "results/bandit_settings.json": "74e7aed0e7b7"
+  },
+  "code_hashes_when_frozen": {
+    "effectcast/bandit.py": "6a3454a8e6fd",
+    "scripts/day10_bandit_dev.py": "711a2bc6b676",
+    "scripts/day10_bandit_test.py": "10e5dd1f0409",
+    "results/day10_bandit_choice.json": "74e7aed0e7b7"
+  },
+  "rename_note": "On 2026-12-27 files were renamed for readability. File names and 'Day N' labels (now 'Stage N') changed inside these files and nothing else. 'code_hashes_when_frozen' keeps the original names and fingerprints; 'code_hashes' has the same files, in the same order, after renaming."
+}

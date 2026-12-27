@@ -1,0 +1,8 @@
+method,buy-rate error %,user-count error %
+new rules (alone),12.640117893069544,18.35949304950782
+new rules (learn from other tests),11.822262099911832,13.752906597674597
+new rules (learn from others) + power law average,10.436557656117925,
+new rules + arrivals (alone),12.585080195396989,26.87040207311367
+new rules + arrivals (learn from other tests),8.760417422357229,17.85488935564372
+new rules + arrivals (learn from others) + power law average,8.932067445293699,
+power law,10.620251993920943,27.38777813879052

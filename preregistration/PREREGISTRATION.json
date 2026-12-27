@@ -1,0 +1,37 @@
+{
+  "frozen_at_utc": "2026-12-21T10:07:25",
+  "rule": "These settings were fixed using fake tests only, BEFORE running the ABM on real ASOS treatment data. Do not change them after seeing ASOS results.",
+  "early_window": "first 25% of time points, at least 4 points",
+  "metric": "metric 1 (bought at least once so far)",
+  "shopper_model": "new rules + arrivals (BTYD style), fit on early control data only, pulled toward typical values of other tests with strength 0.003",
+  "treatment_model": "lift + boost*exp(-age/fade), age since each shopper first visit",
+  "calibration": "exact Bayesian posterior using linear shape curves; fade grid averaged by marginal likelihood",
+  "fade_grid_days": [
+    0.5,
+    1.0,
+    2.0,
+    3.0,
+    5.0,
+    8.0,
+    13.0,
+    21.0,
+    34.0,
+    55.0
+  ],
+  "prior_sizes": "tau_lift and tau_boost chosen per test by empirical Bayes over the OTHER tests, grids: lift [0.0005,0.001,0.002,0.005,0.01,0.02], boost [0.001,0.002,0.005,0.01,0.02,0.05]",
+  "noise_model": "cumulative covariance se[max(i,j)]^2 plus 1% independent part",
+  "ranges": "80% from Bayesian mixture, then conformal layer: scale learned leave-one-experiment-out on other tests",
+  "target_on_asos": "observed final relative effect; forecast includes noise of the final estimate given early noise (planned final sample size)",
+  "comparison": "B0, B2 from Stage 2 on the same metric-1 series, same scoring; paired bootstrap by experiment",
+  "code_hashes": {
+    "effectcast/abm.py": "2da7c643db1e",
+    "effectcast/calibrate.py": "0c3f92adcbaa",
+    "scripts/calibrate_abm.py": "cda2640e04b4"
+  },
+  "code_hashes_when_frozen": {
+    "effectcast/abm.py": "830f45f2e88f",
+    "effectcast/calibrate.py": "0c3f92adcbaa",
+    "scripts/day4_calibrate.py": "63f978e5c6a2"
+  },
+  "rename_note": "On 2026-12-27 files were renamed for readability. File names and 'Day N' labels (now 'Stage N') changed inside these files and nothing else. 'code_hashes_when_frozen' keeps the original names and fingerprints; 'code_hashes' has the same files, in the same order, after renaming."
+}

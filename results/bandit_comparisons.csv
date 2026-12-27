@@ -1,0 +1,56 @@
+dataset,scenario,traffic,label,a,b,value,diff,lo,hi,share_better,tests
+Holdout,main,0.1,secondary,Bandit + embedding picker,Normal A/B test,lift,0.08847112466660319,0.08352551693504488,0.0936172602641911,0.8419010669253152,2062
+Holdout,main,0.1,secondary,Bandit + embedding picker,"Bandit, cold start",lift,0.05611845541166873,0.052100634993549555,0.060274635403633654,0.7313288069835111,2062
+Holdout,main,0.1,secondary,Bandit + embedding picker,Test then ship,lift,0.03261428464834124,0.028501914616457825,0.03674088962339658,0.6197866149369544,2062
+Holdout,main,0.1,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.04202230843840932,0.03205564985451018,0.0526188166828322,0.537827352085354,2062
+Holdout,main,0.1,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.12693986420950534,0.1164403491755577,0.13794980601357903,0.6440349175557711,2062
+Holdout,main,0.25,secondary,Bandit + embedding picker,Normal A/B test,lift,0.10916748433402268,0.10391677999823093,0.11473106611821147,0.9146459747817652,2062
+Holdout,main,0.25,secondary,Bandit + embedding picker,"Bandit, cold start",lift,0.04374171656400208,0.04034152606419045,0.04724436675641816,0.7230843840931135,2062
+Holdout,main,0.25,secondary,Bandit + embedding picker,Test then ship,lift,0.026440909841466666,0.02288487184652953,0.03016962402366555,0.6144519883608147,2062
+Holdout,main,0.25,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.029097963142580018,0.020126091173617848,0.03787645489815712,0.5257032007759457,2062
+Holdout,main,0.25,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.13954898157129,0.13045465567410283,0.14898217749757514,0.7129000969932104,2062
+Holdout,main,0.5,secondary,Bandit + embedding picker,Normal A/B test,lift,0.13260233614643127,0.1271114280826973,0.1383694437034857,0.9631425800193987,2062
+Holdout,main,0.5,secondary,Bandit + embedding picker,"Bandit, cold start",lift,0.032825655196981864,0.029945509078547736,0.035819749449163094,0.7070805043646945,2062
+Holdout,main,0.5,secondary,Bandit + embedding picker,Test then ship,lift,0.02630770170712862,0.023182808298791685,0.029461133765931645,0.6372453928225025,2062
+Holdout,main,0.5,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.02065955383123181,0.01285160038797284,0.028492361784675065,0.5227934044616876,2062
+Holdout,main,0.5,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.1539039767216295,0.14568380213385063,0.16224539282250242,0.7643064985451018,2062
+Holdout,main,1.0,PRIMARY,Bandit + embedding picker,Normal A/B test,lift,0.1612897813974961,0.15554446433455874,0.16738745846326114,0.9903006789524733,2062
+Holdout,main,1.0,PRIMARY,Bandit + embedding picker,"Bandit, cold start",lift,0.02188138126037479,0.019685939865339414,0.024030183657219685,0.6871968962172648,2062
+Holdout,main,1.0,secondary,Bandit + embedding picker,Test then ship,lift,0.028062268133843795,0.025352199703015683,0.03085152912956309,0.6818622696411252,2062
+Holdout,main,1.0,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.02039282250242483,0.01374878758486906,0.02723084384093113,0.5067895247332687,2062
+Holdout,main,1.0,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.15887487875848688,0.15179437439379243,0.1663439621726479,0.7929194956353055,2062
+Holdout,clicks fade to half,1.0,stress,Bandit + embedding picker,Normal A/B test,lift,0.1426630156388468,0.13700421783739247,0.1485206786124542,0.9757516973811833,2062
+Holdout,clicks fade to half,1.0,stress,Bandit + embedding picker,"Bandit, cold start",lift,0.02895888781731394,0.026404182175547675,0.03153354582957292,0.7012609117361784,2062
+Holdout,clicks fade to half,1.0,stress,Bandit + embedding picker,Test then ship,lift,0.025578648311990675,0.022590866141190036,0.02862094730338313,0.6425800193986421,2062
+Holdout,novelty on a weaker headline,1.0,stress,Bandit + embedding picker,Normal A/B test,lift,0.15271841490844495,0.14712997385562482,0.15870341891912484,0.988360814742968,2062
+Holdout,novelty on a weaker headline,1.0,stress,Bandit + embedding picker,"Bandit, cold start",lift,0.022719013966779802,0.020581162147153224,0.024865620643055336,0.6920465567410281,2062
+Holdout,novelty on a weaker headline,1.0,stress,Bandit + embedding picker,Test then ship,lift,0.030305935133763763,0.027674744919804806,0.03303580645566008,0.7051406401551892,2062
+Holdout,useless picker (shuffled),1.0,stress,Bandit + embedding picker,Normal A/B test,lift,0.11920217089540687,0.11505979162579638,0.12340517052315622,0.9917555771096024,2062
+Holdout,useless picker (shuffled),1.0,stress,Bandit + embedding picker,"Bandit, cold start",lift,-0.02020622924171446,-0.021898818860740132,-0.01847549318033862,0.2987390882638215,2062
+Holdout,useless picker (shuffled),1.0,stress,Bandit + embedding picker,Test then ship,lift,-0.014025342368245453,-0.015987693780821474,-0.012041634442120119,0.39427740058195926,2062
+Holdout,only 10 updates,1.0,stress,Bandit + embedding picker,Normal A/B test,lift,0.1554014478816916,0.1497231259167492,0.16142093808968103,0.98545101842871,2062
+Holdout,only 10 updates,1.0,stress,Bandit + embedding picker,"Bandit, cold start",lift,0.02376900064178449,0.02147134076787086,0.02607442463124586,0.6881668283220175,2062
+Holdout,only 10 updates,1.0,stress,Bandit + embedding picker,Test then ship,lift,0.0222034255702591,0.019389059674393822,0.024979655160105852,0.6270611057225994,2062
+Holdout,raw click rates as truth,1.0,stress,Bandit + embedding picker,Normal A/B test,lift,0.23256231471397643,0.2234518894163114,0.2421397648879656,0.9641125121241513,2062
+Holdout,raw click rates as truth,1.0,stress,Bandit + embedding picker,"Bandit, cold start",lift,0.03165495980662668,0.02822002386633757,0.03512043685893756,0.7114451988360815,2062
+Holdout,raw click rates as truth,1.0,stress,Bandit + embedding picker,Test then ship,lift,0.041210845832580625,0.037236951439624355,0.04524413444928421,0.7070805043646945,2062
+Confirmatory,main,0.1,secondary,Bandit + embedding picker,Normal A/B test,lift,0.06328873289346093,0.0616455979157498,0.06496068249569159,0.854492391077757,9594
+Confirmatory,main,0.1,secondary,Bandit + embedding picker,"Bandit, cold start",lift,0.03063979946690066,0.029343716179463734,0.03188233888360433,0.6797998749218261,9594
+Confirmatory,main,0.1,secondary,Bandit + embedding picker,Test then ship,lift,0.007434045612406057,0.0060717203406504446,0.00871002270086243,0.5118824265165729,9594
+Confirmatory,main,0.1,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.03285386700020846,0.028434177611006875,0.03710144361058995,0.5138628309360017,9594
+Confirmatory,main,0.1,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.11591098603293727,0.11151227329580987,0.1202836408171774,0.6542630810923494,9594
+Confirmatory,main,0.25,secondary,Bandit + embedding picker,Normal A/B test,lift,0.0895288178333162,0.0875884888294859,0.0914486544405469,0.9386074629977069,9594
+Confirmatory,main,0.25,secondary,Bandit + embedding picker,"Bandit, cold start",lift,0.02406103410100237,0.022949806587973954,0.025172380533848918,0.6660412757973734,9594
+Confirmatory,main,0.25,secondary,Bandit + embedding picker,Test then ship,lift,0.007030781558719367,0.005793608173347362,0.008250966976026949,0.5194913487596414,9594
+Confirmatory,main,0.25,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.02949239107775693,0.025844277673545964,0.03313542318115489,0.5233479257869502,9594
+Confirmatory,main,0.25,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.14186991869918697,0.13804461121534292,0.14569561705232434,0.7296226808421931,9594
+Confirmatory,main,0.5,secondary,Bandit + embedding picker,Normal A/B test,lift,0.11796529694311118,0.1157845427829759,0.12013610266831216,0.9799874921826142,9594
+Confirmatory,main,0.5,secondary,Bandit + embedding picker,"Bandit, cold start",lift,0.01741400703731995,0.016490398029535343,0.018331458143233628,0.6461329997915364,9594
+Confirmatory,main,0.5,secondary,Bandit + embedding picker,Test then ship,lift,0.011002232210882638,0.009900003289087767,0.012102052423456269,0.5690014592453617,9594
+Confirmatory,main,0.5,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.026422764227642278,0.023306102772566183,0.02959675317907025,0.5043777360850532,9594
+Confirmatory,main,0.5,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.1589639357932041,0.1554773816968939,0.16236723473003958,0.7816343548050865,9594
+Confirmatory,main,1.0,secondary,Bandit + embedding picker,Normal A/B test,lift,0.15165237942338095,0.14923105734206954,0.15403702359230273,0.9952053366687513,9594
+Confirmatory,main,1.0,secondary,Bandit + embedding picker,"Bandit, cold start",lift,0.011762806955950897,0.011062588103405479,0.012472261174162955,0.6348759641442568,9594
+Confirmatory,main,1.0,secondary,Bandit + embedding picker,Test then ship,lift,0.01880619088072523,0.017826253733117327,0.019790278609050024,0.6513445903689806,9594
+Confirmatory,main,1.0,"secondary, right headline kept",Bandit + embedding picker,Normal A/B test,kept_is_best,0.02451011048572024,0.021747837189910357,0.027340004169272458,0.4912445278298937,9594
+Confirmatory,main,1.0,"secondary, right headline kept",Bandit + embedding picker,Test then ship,kept_is_best,0.16268501146549927,0.15958385449239107,0.16585365853658535,0.8206170523243694,9594

@@ -1,0 +1,24 @@
+{
+  "frozen_at_utc": "2026-12-25T18:41:04",
+  "rule": "Headline-winner model and its test fixed BEFORE the confirmatory or holdout files were read by any script. Settings were chosen with 5-fold cross-validation (tests kept together) on the exploratory file only. The test script was smoke-tested on splits of the exploratory file only.",
+  "data": "Upworthy Research Archive (OSF jd64p): exploratory (development), confirmatory (locked test), holdout (scored once, by the final model)",
+  "cleaning": "drop tests created 2013-06-25 to 2014-01-10 (archive team: randomization problems); merge duplicate headline+image rows within a test; drop packages under 500 impressions",
+  "task": "pairs of different headlines in the same test with the same image; A = package created first; predict whether B gets the higher click rate; exact ties dropped",
+  "model": "pairwise logistic regression on (features B - features A): 25 simple features + word and word-pair TF-IDF; no intercept, every pair also flipped; settings and calibration scale in outputs/headline_picker_settings.json",
+  "primary": "accuracy on pairs with a clear winner (|z| >= 1.96), each test counts once; text model vs 'Older headline wins' and vs coin flip; bootstrap over tests and sign test; confirmatory file with the exploratory-only model",
+  "secondary": "all-pair accuracy, log loss, calibration of confidence in the pick, pairs with headlines unseen in training, accuracy by year, longer-headline rule",
+  "holdout": "final model trained on exploratory + confirmatory with the same settings (scale re-learned by 5-fold CV); holdout scored once",
+  "code_hashes": {
+    "effectcast/headlines.py": "225dca6ea7d2",
+    "scripts/develop_headline_picker.py": "bc819dbaa359",
+    "scripts/evaluate_headline_picker.py": "c89954d6ea15",
+    "outputs/headline_picker_settings.json": "7387562bf2bd"
+  },
+  "code_hashes_when_frozen": {
+    "effectcast/headlines.py": "225dca6ea7d2",
+    "scripts/day8_winner_dev.py": "3a827d66c3fc",
+    "scripts/day8_winner_test.py": "9df4033900c6",
+    "outputs/day8_winner_choice.json": "7387562bf2bd"
+  },
+  "rename_note": "On 2026-12-27 files were renamed for readability. File names and 'Day N' labels (now 'Stage N') changed inside these files and nothing else. 'code_hashes_when_frozen' keeps the original names and fingerprints; 'code_hashes' has the same files, in the same order, after renaming."
+}

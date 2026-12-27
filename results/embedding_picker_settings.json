@@ -1,0 +1,7 @@
+{
+  "kind": "both",
+  "C": 0.3,
+  "embed_weight": 0.1,
+  "scale": 0.3842740656520712,
+  "embed_model": "BAAI/bge-small-en-v1.5"
+}

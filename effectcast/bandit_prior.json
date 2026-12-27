@@ -1,0 +1,28 @@
+{
+  "priors": {
+    "cold": {
+      "base_mean": -4.579330990292611,
+      "base_sd": 0.6218437690079464,
+      "arm_sd": 0.25895851587739316,
+      "slope": 0.0
+    },
+    "text": {
+      "base_mean": -4.580181351416167,
+      "base_sd": 0.6250601200839726,
+      "arm_sd": 0.23338240634546287,
+      "slope": 0.36625794110832927
+    },
+    "embeddings": {
+      "base_mean": -4.580657576355132,
+      "base_sd": 0.6264475789388474,
+      "arm_sd": 0.22264556855367237,
+      "slope": 0.33873417176351944
+    }
+  },
+  "meta": {
+    "trained_on": "Upworthy exploratory + confirmatory files",
+    "tests": 11590,
+    "reps": 20,
+    "updates": 50
+  }
+}

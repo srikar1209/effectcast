@@ -1,0 +1,31 @@
+# Runs on every push and pull request: install the package, run all tests, try the command line.
+# (Tests that need the ASOS data skip themselves; the data is not stored in the repo.)
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e ".[dev,app]"
+      - name: Run tests
+        run: pytest -q
+      - name: Try the command line
+        run: |
+          effectcast compare "Why We Need More Women In Science" "9 Women Scientists You've Never Heard Of"
+          printf 'headline,impressions,clicks\nWhy We Need More Women In Science,1000,9\n9 Women Scientists You Should Know,1000,16\n' > counts.csv
+          effectcast allocate counts.csv
+          effectcast plan --days 14 --users 500000 --baseline-rate 0.05 --target 0.04
+          effectcast example example.csv
+          effectcast forecast example.csv --planned-days 60
