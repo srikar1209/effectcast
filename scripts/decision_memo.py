@@ -77,17 +77,14 @@ def main():
 | --- | --- | --- |
 | Effect so far (day {day:g}) | {pct(f.effect_now)} | {pct(f.effect_now_lo)} to {pct(f.effect_now_hi)} |
 | Expected at the planned end (day {end_day:g}) | {pct(f.effect_at_end)} | {pct(f.effect_at_end_lo)} to {pct(f.effect_at_end_hi)} |
-| Returning shoppers, once novelty is gone | {pct(f.lasting_effect)} | {pct(f.lasting_lo)} to {pct(f.lasting_hi)} |
 
 ## Why
 
 - The effect is clearly positive today, but early effects in this kind of test usually shrink.
   The model expects it to settle near {pct(f.effect_at_end)} by day {end_day:g}, still clearly above zero.
-- The model reads the pattern as **{f.pattern}**. Much of the effect seems to come from shoppers' first
-  visits. New customers will keep getting that part after launch, but for returning shoppers the
-  effect is unclear ({pct(f.lasting_lo)} to {pct(f.lasting_hi)}).
+- The data looks like **{f.pattern}**, so part of the effect may still be excitement about something new.
 - So: ship, and keep a small holdout group (for example 5% of users) for a few months to check that
-  returning shoppers keep buying more.
+  the effect lasts. The model can't tell us that part.
 
 ## What actually happened (this is a backtest)
 
@@ -104,7 +101,6 @@ Reading the early number at face value ({pct(f.effect_now)}) would have overstat
   {100 * bt.loc["ABM (frozen)", "80% coverage"]:.0f}% of the time, with average error
   {bt.loc["ABM (frozen)", "MAE (% pts)"]:.2f} points ({bt.loc["B0 nothing changes", "MAE (% pts)"]:.2f} for "nothing changes").
 - Not every test is this clean: for test 79f97f the final effect landed just below the range.
-- The returning-shopper number was only checked on made-up tests with known answers.
 - Fine print: the model's learned priors include this test (the formal backtest left each test out).
 """
     (ROOT / "reports" / "decision_memo.md").write_text(memo)

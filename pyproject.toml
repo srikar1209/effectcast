@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "effectcast"
 version = "1.4.0"
-description = "Pick winners, plan and run A/B tests, and forecast where their effect will land, with a calibrated agent-based model"
+description = "Forecast how an A/B test will end from its early data with a calibrated agent-based model, plus tools to plan tests, pick headlines and share traffic"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

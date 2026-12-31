@@ -84,7 +84,14 @@ keeps the original names and fingerprints under `code_hashes_when_frozen`.
    returning-shopper effect is near zero and unclear; but after a launch NEW customers keep getting the
    first-visit part. Basing advice on the returning-shopper number alone would be too negative.
 
+10. 2026-12-31: added `scripts/check_lasting_effect.py`. The returning-shopper ("lasting") effect is barely
+    better than always guessing zero, so it is now experimental and not used for advice. The app, command
+    line, memo and README were changed to say so. The frozen files and the ASOS backtest are unchanged.
+
 ## Corrections to earlier statements
+
+- The README and forecast report said the model "splits the novelty boost from the lasting effect" and that
+  this was its unique value. That was too strong. The first check used a weak rival; see note 10.
 
 - Stage 1 said counts "never go down in 100% of series". That was checked for control counts only.
   Treatment counts drop once in 2 test-variants (by 0.2% and 0.4%).

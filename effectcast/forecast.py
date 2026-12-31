@@ -38,6 +38,10 @@ Z80 = 1.2816
 REQUIRED = ["time_since_start", "count_c", "mean_c", "count_t", "mean_t"]
 
 
+# 95% of the ASOS tests the model learned from had a smaller effect (up or down) at this stage
+BIG_EFFECT = 0.02
+
+
 def load_priors(path=PRIORS_PATH):
     return json.loads(Path(path).read_text())
 
@@ -54,7 +58,7 @@ class TestForecast:
     effect_at_end: float              # what you will most likely see at the planned end
     effect_at_end_lo: float
     effect_at_end_hi: float
-    lasting_effect: float             # effect on RETURNING shoppers once novelty has worn off
+    lasting_effect: float             # EXPERIMENTAL, stays near zero (see scripts/check_lasting_effect.py)
     lasting_lo: float
     lasting_hi: float
     pattern: str                      # "novelty", "primacy" or "no clear early boost"
@@ -75,9 +79,9 @@ class TestForecast:
             f"({'projected' if self.users_projected else 'planned'} final users: {self.planned_users:,.0f})",
             f"Effect so far:            {pct(self.effect_now)}   (80% range {pct(self.effect_now_lo)} to {pct(self.effect_now_hi)})",
             f"Expected at planned end:  {pct(self.effect_at_end)}   (80% range {pct(self.effect_at_end_lo)} to {pct(self.effect_at_end_hi)})",
-            f"Returning shoppers, novelty gone: {pct(self.lasting_effect)}   (80% range {pct(self.lasting_lo)} to {pct(self.lasting_hi)})",
             f"Pattern: {self.pattern}; most likely fade: {self.likely_fade_days:g} days (rough guess)",
             f"Advice: {self.advice}",
+            f"Experimental, do not use to decide: effect once novelty is gone {pct(self.lasting_effect)} (this number stays near zero)",
         ])
 
 
@@ -121,6 +125,10 @@ def forecast_test(data, planned_days, planned_users=None, priors=None):
     y = (df.mean_t / df.mean_c - 1).to_numpy()
     se = (np.sqrt(df.variance_t / df.count_t + df.variance_c / df.count_c) / df.mean_c).to_numpy()
     n = (df.count_c + df.count_t).to_numpy(float)
+
+    if abs(y[-1]) > BIG_EFFECT:
+        warnings.warn(f"The effect so far ({100 * y[-1]:+.2f}%) is bigger than in 95% of the ASOS tests this model "
+                      "learned from. The forecast range may be too narrow. Retrain on your own past tests if you can.")
 
     # 2. shopper behavior from the control group, pulled toward typical behavior of past tests
     shopper, population = fit_control(t, df.count_c.to_numpy(float), df.mean_c.to_numpy(float),
@@ -170,13 +178,10 @@ def forecast_test(data, planned_days, planned_users=None, priors=None):
         pattern = "no clear early boost"
     else:
         pattern = "novelty (early boost that fades)" if same_sign else "primacy (early dip that recovers)"
-    # Main advice uses the end-of-test forecast (checked on 67 real ASOS tests).
-    # The returning-shopper effect (checked on made-up tests only) is a caution note: after launch,
-    # NEW customers keep arriving and still get the first-visit part of the effect.
+    # Advice uses only the end-of-test forecast (checked on 67 real ASOS tests). The lasting effect is
+    # NOT used: scripts/check_lasting_effect.py shows it is barely better than guessing zero.
     if e_lo > 0:
-        advice = "Likely a win by the planned end."
-        advice += (" It also looks positive for returning shoppers." if l_lo > 0 else
-                   " Much of it may come from shoppers' first visits; keep a small holdout group to confirm it lasts.")
+        advice = "Likely a win by the planned end. After launch, keep a small holdout group to check that it lasts."
     elif e_hi < 0:
         advice = "Likely a loss by the planned end. Don't ship as it is."
     else:

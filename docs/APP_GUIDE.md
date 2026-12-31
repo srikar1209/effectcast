@@ -11,11 +11,11 @@ streamlit run ui/app.py
 
 | Tab | What you give | What you get |
 |---|---|---|
-| **Pick a headline** | two headlines | the chance that the new one gets more clicks, and why |
-| **Smart traffic** | headlines with their views and clicks so far | how to split the next visitors |
+| **Forecast your test** | a CSV of a running test (or the example) | the expected effect at the end with an 80% range, and advice |
 | **Plan before launch** | test length, planned users, buy rate, smallest effect you care about | users over time, the smallest effect you can detect, the earliest safe day to read the result |
-| **Forecast your test** | a CSV of a running test (or the example) | the expected effect at the end with an 80% range, novelty vs lasting effect, and advice |
 | **Real ASOS backtest** | nothing | the saved results on real tests |
+| **Pick a headline** (extra) | two headlines | the chance that the new one gets more clicks, and why |
+| **Smart traffic** (extra) | headlines with their views and clicks so far | how to split the next visitors |
 
 "Also use meaning (embeddings)" is more accurate. It downloads a 70 MB model the first time.
 
@@ -54,4 +54,6 @@ Why We Need More Women In Science,1000,9
 
 - Use `forecast` only for a test with a fixed split. A bandit changes the split while it runs.
 - The typical values come from ASOS, an online fashion store. For another product, rebuild them from your own past tests with `scripts/build_priors.py`.
+- A warning appears when an effect is bigger than in 95% of the ASOS tests. The range may then be too narrow.
+- The "effect once novelty is gone" is experimental. Don't use it to decide.
 - Test the picker's favorite for real before you trust it.

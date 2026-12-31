@@ -90,3 +90,19 @@ def test_command_line(tmp_path):
     assert {"effect_at_end", "lasting_effect", "advice"} <= set(out)
     bad = run("forecast", str(csv), "--planned-days", "5")
     assert bad.returncode == 2 and "must be after" in bad.stderr
+
+
+def test_big_effects_give_a_warning():
+    big, small = example_test(), example_test()
+    small["mean_t"] = small.mean_c * 1.004
+    small = small.drop(columns=["variance_t"])
+    with pytest.warns(UserWarning, match="bigger than in 95%"):
+        forecast_test(big, planned_days=60)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        forecast_test(small, planned_days=60)
+
+
+def test_lasting_effect_is_marked_experimental(result):
+    assert "Experimental, do not use to decide" in result.summary()
+    assert "lasting" not in result.advice and "returning" not in result.advice

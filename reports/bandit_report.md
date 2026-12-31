@@ -66,7 +66,15 @@ size of an effect less precisely; use an equal split when that number matters. T
 this project also expects an equal split. A bandit is reinforcement learning in its simplest form:
 one decision repeated, with no long chain of actions.
 
+## Related work
+
+The closest work is LOLA (Ye, Yoganarasimhan and Zheng 2025). It also starts a bandit from a model's guess
+and tests on Upworthy headlines, with a fine-tuned LLM and a different bandit (upper confidence bound).
+Here the guess comes from a small text model without an LLM, and the bandit is Thompson sampling. The
+numbers can't be compared directly, because the tests, baselines and traffic differ.
+
 ## References
 
 - Matias, Munger, Aubin Le Quere and Ebersole (2021). The Upworthy Research Archive, a time series of 32,487 experiments in U.S. media. Scientific Data.
 - Russo, Van Roy, Kazerouni, Osband and Wen (2018). A Tutorial on Thompson Sampling. Foundations and Trends in Machine Learning.
+- Ye, Yoganarasimhan and Zheng (2025). LOLA: LLM-Assisted Online Learning Algorithm for Content Experiments. Marketing Science.

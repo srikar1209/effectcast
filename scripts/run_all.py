@@ -77,6 +77,7 @@ STEPS = [
     ("bandit: chart", ["scripts/plot_bandit.py"], ROOT),
     ("tool: save priors learned from ASOS", ["scripts/build_priors.py"], ROOT),
     ("tool: calibrate + independent check", ["scripts/calibrate_tool.py"], ROOT),
+    ("tool: can the lasting effect be trusted? (exploratory)", ["scripts/check_lasting_effect.py"], ROOT),
     ("tool: decision memo", ["scripts/decision_memo.py"], ROOT),
     ("analyze: SRM sensitivity, build data", ["scripts/check_srm_sensitivity.py"], ROOT),
     ("analyze: SRM sensitivity, baselines", ["../scripts/run_baselines.py"], ROOT / "lenient"),

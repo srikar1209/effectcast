@@ -1,16 +1,16 @@
 """
 EffectCast app.
 
-Tab "Pick a headline": chance that a new headline beats the current one, from 11,590 real Upworthy
-headline tests (no LLM, runs in a second).
-Tab 0, "Plan before launch": a synthetic population built from past tests predicts users, noise, and how
-far an early result may still move, so you can pick the test length. No test data needed.
-Tab 1, "Forecast your test": upload the data of a running A/B test (or use the example) and get
-the expected effect at the planned end, the lasting effect once novelty is gone, and ship advice.
-Tab 2, "Real ASOS backtest": how the model did on 67 real tests, with settings frozen in advance.
+  Forecast your test   upload the data of a running A/B test (or use the example) and get the expected effect
+                       at the planned end, with a range and advice
+  Plan before launch   a synthetic population built from past tests predicts users, noise, and how far an early
+                       result may still move, so you can pick the test length. No test data needed
+  Real ASOS backtest   how the forecast did on 67 real tests, with settings frozen in advance
+  Pick a headline      extra tool: chance that a new headline beats the current one (no LLM)
+  Smart traffic        extra tool: where to send the next visitors (bandit)
 
 Run from the repo root:  streamlit run ui/app.py
-Works without the ASOS data (tab 2 then shows the saved results).
+Works without the ASOS data (the backtest tab then shows the saved results).
 """
 
 import json
@@ -38,105 +38,108 @@ BLUE, ORANGE, GRAY, INK = "#2a78d6", "#eb6834", "#9b9a96", "#2c2c2a"
 COLORS = {"B0 nothing changes": GRAY, "B2 cross-experiment regression": ORANGE, "ABM (frozen)": BLUE}
 
 st.set_page_config(page_title="EffectCast", layout="wide")
-st.title("EffectCast: pick, plan, run and forecast A/B tests")
-tab_pick, tab_smart, tab_plan, tab_new, tab_backtest = st.tabs(
-    ["Pick a headline", "Smart traffic", "Plan before launch", "Forecast your test", "Real ASOS backtest"])
+st.title("EffectCast: forecast how your A/B test will end")
+st.caption("Simulated shoppers predict the final effect from early data. Extra tools help you plan the test, "
+           "pick a headline and share the traffic.")
+tab_new, tab_plan, tab_backtest, tab_pick, tab_smart = st.tabs(
+    ["Forecast your test", "Plan before launch", "Real ASOS backtest", "Pick a headline", "Smart traffic"])
 
 
-# ------------------------------------------------------------------ pick a headline
+# ------------------------------------------------------------------ forecast
 @st.cache_data(show_spinner=False)
-def pick(a, b, use_embeddings):
-    p, push, meta = compare_headlines(a, b, use_embeddings)
-    return p, push.to_dict(), meta
+def run_forecast(csv_text, planned_days, planned_users):
+    from io import StringIO
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        res = forecast_test(pd.read_csv(StringIO(csv_text)), planned_days, planned_users)
+    return res.to_dict(), [str(w.message) for w in caught]
 
 
-NAMES = {"n_words": "number of words", "n_chars": "number of letters", "question": "asks a question",
-         "has_number": "has a number", "starts_number": "starts with a number", "this_these": "'this / here's'",
-         "watch_see": "'watch / see / video'", "curiosity": "curiosity phrase", "you": "'you / your'",
-         "we": "'we / our'", "i_me": "'I / me / my'", "sent_compound": "overall tone (positive)",
-         "sent_pos": "positive words", "sent_neg": "negative words", "exclaim": "exclamation mark",
-         "superlative": "'best / most / ever'", "wh_word": "'what / why / how'", "negation": "'not / never'",
-         "colon": "colon", "quote": "quotes", "ellipsis": "'...'", "all_caps_words": "ALL CAPS words",
-         "sentences": "number of sentences", "avg_word_len": "average word length", "cta": "'share / read'",
-         "word choice": "specific words used", "meaning (embeddings)": "overall meaning"}
+def show_forecast():
+    st.caption("Give the data of a running test (cumulative, yes/no metric such as 'bought at least once'). "
+               "The model learned typical shopper behavior and effect sizes from 67 real ASOS tests.")
+    left, right = st.columns([1, 2])
+    with left:
+        source = st.radio("Data", ["Use the example test", "Upload my CSV"], horizontal=True)
+        if source == "Upload my CSV":
+            up = st.file_uploader("CSV file", type="csv")
+            csv_text = up.getvalue().decode() if up else None
+        else:
+            csv_text = example_test().to_csv(index=False)
+            st.caption("Made-up test: 15 of 60 planned days seen. A small lasting lift plus a novelty boost.")
+        planned_days = st.number_input("Planned length of the test (days)", min_value=1.0, value=60.0, step=1.0)
+        users_known = st.checkbox("I know the planned total users")
+        planned_users = st.number_input("Planned total users (both groups)", min_value=1.0, value=3_000_000.0,
+                                        step=100_000.0) if users_known else None
+        with st.expander("CSV format"):
+            st.write("One row per time point, cumulative since the start. Columns: "
+                     + ", ".join(f"`{c}`" for c in REQUIRED) + " (optional `variance_c`, `variance_t`).")
+            st.download_button("Download a template (the example test)", example_test().to_csv(index=False),
+                               "effectcast_example.csv", "text/csv")
 
-with tab_pick:
-    st.caption("Before you test two headlines, see which one is likely to win. Learned from 11,590 real "
-               "Upworthy headline A/B tests (2013 to 2015) with a simple text model (no LLM).")
-    a = st.text_input("Headline A (current)", "Why We Need More Women In Science")
-    b = st.text_input("Headline B (new)", "9 Women Scientists Who Changed The World And You've Never Heard Of Them")
-    use_emb = st.checkbox("Also use meaning (embeddings): more accurate; downloads a 70 MB model the first time",
-                          value=False)
-    if a.strip() and b.strip():
-        try:
-            with st.spinner("Scoring..."):
-                prob, push, meta = pick(a, b, use_emb)
-        except ImportError:
-            st.error("Embeddings need fastembed: pip install 'effectcast[embeddings]'")
-            st.stop()
-        push = pd.Series(push).sort_values(key=abs, ascending=False).head(6)
-        winner = "B" if prob >= 0.5 else "A"
-        c1, c2 = st.columns(2)
-        c1.metric("Chance B gets more clicks than A", f"{100 * prob:.0f}%")
-        c2.metric("Pick", f"{winner} ({100 * max(prob, 1 - prob):.0f}% confident)")
-        fig = go.Figure(go.Bar(x=push.values, y=[NAMES.get(k, k) for k in push.index], orientation="h",
-                               marker_color=[BLUE if v > 0 else ORANGE for v in push.values]))
-        fig.update_layout(height=280, margin=dict(t=10, l=10), xaxis_title="pushes toward B (right) or A (left)",
-                          yaxis=dict(autorange="reversed"))
-        st.plotly_chart(fig)
-    st.caption("Checked on new tests, rules frozen first. Clear winners picked: text model 66.6% on 6,498 "
-               "tests (trained on 1,996) and 73.5% on 1,403 holdout tests (trained on 11,590); with embeddings "
-               "71.1% and 77.0%. Simple rules: older headline 58-59%, longer headline 54-55%. When it says 70%, "
-               "it is right about 70% of the time. Limits: news headlines from 2013-2015; same image assumed; "
-               "use it to choose what to test, not to skip the test.")
+    with right:
+        if not csv_text:
+            st.info("Upload a CSV to get a forecast.")
+        else:
+            data = pd.read_csv(__import__("io").StringIO(csv_text))
+            try:
+                with st.spinner("Fitting shoppers and calibrating the model..."):
+                    r, warns = run_forecast(csv_text, float(planned_days), planned_users)
+            except ValueError as err:
+                st.error(f"Can't forecast this file: {err}")
+                return
+            pct = lambda x: f"{100 * x:+.2f}%"
+            m1, m2 = st.columns(2)
+            m1.metric("Effect so far", pct(r["effect_now"]),
+                      f"80% range {pct(r['effect_now_lo'])} to {pct(r['effect_now_hi'])}", delta_color="off")
+            m2.metric(f"Expected on day {r['planned_days']:g}", pct(r["effect_at_end"]),
+                      f"80% range {pct(r['effect_at_end_lo'])} to {pct(r['effect_at_end_hi'])}", delta_color="off")
 
+            d = data.sort_values("time_since_start")
+            seen = d.mean_t / d.mean_c - 1
+            fig = go.Figure()
+            fig.add_trace(go.Scatter(x=r["path_days"] + r["path_days"][::-1],
+                                     y=[100 * v for v in r["path_hi"]] + [100 * v for v in r["path_lo"]][::-1],
+                                     fill="toself", fillcolor="rgba(42,120,214,0.15)", line=dict(width=0),
+                                     name="its 80% range", hoverinfo="skip"))
+            fig.add_trace(go.Scatter(x=r["path_days"], y=[100 * v for v in r["path_mid"]], mode="lines",
+                                     line=dict(color=BLUE, width=2), name="model's best guess of the true effect"))
+            fig.add_trace(go.Scatter(x=d.time_since_start, y=100 * seen, mode="markers",
+                                     marker=dict(color=INK, size=6), name="your data so far"))
+            fig.add_hline(y=0, line_color="#ccc")
+            fig.update_layout(height=380, xaxis_title="Days since the test started",
+                              yaxis_title="Relative effect (%)", margin=dict(t=10),
+                              legend=dict(orientation="h", y=-0.3))
+            st.plotly_chart(fig)
 
-# ------------------------------------------------------------------ smart traffic (bandit)
-@st.cache_data(show_spinner=False)
-def split(headlines, impressions, clicks, start):
-    return allocate(headlines, impressions, clicks, start)
-
-
-with tab_smart:
-    st.caption("While the test runs, send more visitors to the headlines that look better (a bandit, the simplest "
-               "kind of reinforcement learning). Type your counts so far; use 0 before launch.")
-    counts = st.data_editor(
-        pd.DataFrame(dict(headline=["Why We Need More Women In Science",
-                                    "9 Women Scientists Who Changed The World And You've Never Heard Of Them",
-                                    "She Won A Nobel Prize. Her Husband Got The Credit."],
-                          impressions=[1000, 1000, 1000], clicks=[9, 16, 14])),
-        num_rows="dynamic", hide_index=True, key="counts")
-    start = st.radio("Starting belief", ["Text picker", "Embedding picker (more accurate)", "None (all equal)"],
-                     horizontal=True)
-    kind = {"Text picker": "text", "None (all equal)": "cold"}.get(start, "embeddings")
-    try:
-        ok = counts.dropna(how="all")
-        T = split(ok.headline.fillna("").tolist(), ok.impressions.tolist(), ok.clicks.tolist(), kind)
-    except ImportError:
-        st.error("The embedding picker needs fastembed: pip install 'effectcast[embeddings]'")
-    except (ValueError, TypeError) as err:
-        st.error(str(err))
-    else:
-        T = T.sort_values("next_share", ascending=False)
-        st.metric("Send most of the next visitors to", T.headline.iloc[0], f"{100 * T.next_share.iloc[0]:.0f}% of visitors",
-                  delta_color="off")
-        fig = go.Figure(go.Bar(x=100 * T.next_share, y=T.headline, orientation="h", marker_color=BLUE,
-                               text=[f"{100 * v:.0f}%" for v in T.next_share], textposition="auto"))
-        fig.update_layout(height=90 + 50 * len(T), margin=dict(t=10, l=10),
-                          xaxis_title="share of the next visitors (= chance it is the best headline, %)",
-                          yaxis=dict(autorange="reversed"))
-        st.plotly_chart(fig)
-        st.dataframe(pd.DataFrame({"headline": T.headline, "views": T.impressions, "clicks": T.clicks,
-                                   "likely click rate": [f"{100 * v:.2f}%" for v in T.expected_rate],
-                                   "80% range": [f"{100 * a:.2f}% to {100 * b:.2f}%" for a, b in zip(T.rate_lo, T.rate_hi)]}),
-                     hide_index=True)
-    st.caption("Simulated on 2,062 real Upworthy holdout tests, rules frozen first: 16.1% more clicks during the test "
-               "than an equal split, and the right headline kept slightly more often (70% vs 68%). A plain bandit "
-               "without the picker: 13.9%. If the picker were useless, the head start would cost about 2 points. "
-               "Limits: simulated from real tests, news headlines from 2013 to 2015, click rates near 1%.")
+            for w in warns:
+                st.warning(w)
+            advice = r["advice"]
+            (st.success if advice.startswith("Likely a win") else st.error if advice.startswith("Likely a loss")
+             else st.info)(advice)
+            st.caption(f"Why the day {r['planned_days']:g} number is not exactly on the line: the line is the true effect. "
+                       "The number is what your results page will likely show, so it also keeps the luck "
+                       "already in your early data.")
+            st.caption(f"What the model sees: {r['pattern']}; fade speed is a rough guess "
+                       f"({r['likely_fade_days']:g} days). Final users "
+                       f"{'projected' if r['users_projected'] else 'given'}: {r['planned_users']:,.0f}.")
+            with st.expander("Experimental: the effect once novelty is gone"):
+                st.write(f"The model says {pct(r['lasting_effect'])} (80% range {pct(r['lasting_lo'])} to "
+                         f"{pct(r['lasting_hi'])}). **Don't use this number to decide.** On 200 made-up tests it was "
+                         "barely better than always guessing zero (error 0.24 vs 0.28), and it misses big lasting "
+                         "effects. To measure a lasting effect, keep a small group on the old version after launch.")
+            st.download_button("Download this forecast (JSON)", json.dumps(r, indent=2),
+                               "effectcast_forecast.json", "application/json")
+    st.caption("Checked on 79 results from 67 real ASOS tests: 26% less error than 'nothing changes' (0.213 vs 0.290 "
+               "points), and the 80% ranges were right 80% of the time. The best simple method did about as well "
+               "(0.214). Limits: group-level model, yes/no metrics only, learned from one online shop.")
 
 
-# ------------------------------------------------------------------ tab 0
+with tab_new:
+    show_forecast()
+
+
+# ------------------------------------------------------------------ plan
 @st.cache_data(show_spinner=False)
 def run_plan(days, users, rate, target):
     return plan_test(days, users, rate, target).to_dict()
@@ -197,96 +200,7 @@ with tab_plan:
                "Limits: priors come from ASOS (an online retailer); yes/no metrics only.")
 
 
-# ------------------------------------------------------------------ tab 1
-@st.cache_data(show_spinner=False)
-def run_forecast(csv_text, planned_days, planned_users):
-    from io import StringIO
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        res = forecast_test(pd.read_csv(StringIO(csv_text)), planned_days, planned_users)
-    return res.to_dict(), [str(w.message) for w in caught]
-
-
-with tab_new:
-    st.caption("Give the data of a running test (cumulative, yes/no metric such as 'bought at least once'). "
-               "The model learned typical shopper behavior and effect sizes from 67 real ASOS tests.")
-    left, right = st.columns([1, 2])
-    with left:
-        source = st.radio("Data", ["Use the example test", "Upload my CSV"], horizontal=True)
-        if source == "Upload my CSV":
-            up = st.file_uploader("CSV file", type="csv")
-            csv_text = up.getvalue().decode() if up else None
-        else:
-            csv_text = example_test().to_csv(index=False)
-            st.caption("Made-up test: 15 of 60 planned days seen. A small lasting lift plus a novelty boost.")
-        planned_days = st.number_input("Planned length of the test (days)", min_value=1.0, value=60.0, step=1.0)
-        users_known = st.checkbox("I know the planned total users")
-        planned_users = st.number_input("Planned total users (both groups)", min_value=1.0, value=3_000_000.0,
-                                        step=100_000.0) if users_known else None
-        with st.expander("CSV format"):
-            st.write("One row per time point, cumulative since the start. Columns: "
-                     + ", ".join(f"`{c}`" for c in REQUIRED) + " (optional `variance_c`, `variance_t`).")
-            st.download_button("Download a template (the example test)", example_test().to_csv(index=False),
-                               "effectcast_example.csv", "text/csv")
-
-    with right:
-        if not csv_text:
-            st.info("Upload a CSV to get a forecast.")
-        else:
-            data = pd.read_csv(__import__("io").StringIO(csv_text))
-            try:
-                with st.spinner("Fitting shoppers and calibrating the model..."):
-                    r, warns = run_forecast(csv_text, float(planned_days), planned_users)
-            except ValueError as err:
-                st.error(f"Can't forecast this file: {err}")
-                st.stop()
-            for w in warns:
-                st.warning(w)
-            pct = lambda x: f"{100 * x:+.2f}%"
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Effect so far", pct(r["effect_now"]),
-                      f"80% range {pct(r['effect_now_lo'])} to {pct(r['effect_now_hi'])}", delta_color="off")
-            m2.metric(f"Expected on day {r['planned_days']:g}", pct(r["effect_at_end"]),
-                      f"80% range {pct(r['effect_at_end_lo'])} to {pct(r['effect_at_end_hi'])}", delta_color="off")
-            m3.metric("Once novelty is gone", pct(r["lasting_effect"]),
-                      f"80% range {pct(r['lasting_lo'])} to {pct(r['lasting_hi'])}", delta_color="off")
-
-            d = data.sort_values("time_since_start")
-            seen = d.mean_t / d.mean_c - 1
-            fig = go.Figure()
-            fig.add_trace(go.Scatter(x=r["path_days"] + r["path_days"][::-1],
-                                     y=[100 * v for v in r["path_hi"]] + [100 * v for v in r["path_lo"]][::-1],
-                                     fill="toself", fillcolor="rgba(42,120,214,0.15)", line=dict(width=0),
-                                     name="its 80% range", hoverinfo="skip"))
-            fig.add_trace(go.Scatter(x=r["path_days"], y=[100 * v for v in r["path_mid"]], mode="lines",
-                                     line=dict(color=BLUE, width=2), name="model's best guess of the true effect"))
-            fig.add_trace(go.Scatter(x=d.time_since_start, y=100 * seen, mode="markers",
-                                     marker=dict(color=INK, size=6), name="your data so far"))
-            fig.add_hline(y=100 * r["lasting_effect"], line_dash="dot", line_color=ORANGE,
-                          annotation_text="returning shoppers, novelty gone", annotation_position="bottom right")
-            fig.add_hline(y=0, line_color="#ccc")
-            fig.update_layout(height=380, xaxis_title="Days since the test started",
-                              yaxis_title="Relative effect (%)", margin=dict(t=10),
-                              legend=dict(orientation="h", y=-0.3))
-            st.plotly_chart(fig)
-
-            advice = r["advice"]
-            (st.success if advice.startswith("Likely a win") else st.error if advice.startswith("Likely a loss")
-             else st.info)(advice)
-            st.caption(f"Why the day {r['planned_days']:g} number is not exactly on the line: the line is the true effect. "
-                       "The number is what your results page will likely show, so it also keeps the luck "
-                       "already in your early data.")
-            st.caption(f"What the model sees: {r['pattern']}; fade speed is a rough guess "
-                       f"({r['likely_fade_days']:g} days). Final users "
-                       f"{'projected' if r['users_projected'] else 'given'}: {r['planned_users']:,.0f}.")
-            st.download_button("Download this forecast (JSON)", json.dumps(r, indent=2),
-                               "effectcast_forecast.json", "application/json")
-    st.caption("Checked on 40 new made-up tests: end-effect error 0.17 vs 0.32 for 'nothing changes'; "
-               "returning-shopper effect error 0.24 vs 0.68, with 80% ranges catching the truth 82.5% of the time. "
-               "Limits: group-level model, yes/no metrics only, and priors come from ASOS (an online retailer).")
-
-
-# ------------------------------------------------------------------ tab 2
+# ------------------------------------------------------------------ backtest
 with tab_backtest:
     st.caption("Each method saw only the first 25% of a real ASOS test (metric 1) and forecast the last day. "
                "Settings were frozen before this backtest.")
@@ -334,3 +248,100 @@ with tab_backtest:
         c1.metric("True final effect", f"{100 * row['final']:+.2f}%")
         c2.metric("ABM forecast", f"{100 * row.pred:+.2f}%", f"error {abs(100 * (row.pred - row['final'])):.2f} pts",
                   delta_color="off")
+
+
+# ------------------------------------------------------------------ pick a headline
+@st.cache_data(show_spinner=False)
+def pick(a, b, use_embeddings):
+    p, push, meta = compare_headlines(a, b, use_embeddings)
+    return p, push.to_dict(), meta
+
+
+NAMES = {"n_words": "number of words", "n_chars": "number of letters", "question": "asks a question",
+         "has_number": "has a number", "starts_number": "starts with a number", "this_these": "'this / here's'",
+         "watch_see": "'watch / see / video'", "curiosity": "curiosity phrase", "you": "'you / your'",
+         "we": "'we / our'", "i_me": "'I / me / my'", "sent_compound": "overall tone (positive)",
+         "sent_pos": "positive words", "sent_neg": "negative words", "exclaim": "exclamation mark",
+         "superlative": "'best / most / ever'", "wh_word": "'what / why / how'", "negation": "'not / never'",
+         "colon": "colon", "quote": "quotes", "ellipsis": "'...'", "all_caps_words": "ALL CAPS words",
+         "sentences": "number of sentences", "avg_word_len": "average word length", "cta": "'share / read'",
+         "word choice": "specific words used", "meaning (embeddings)": "overall meaning"}
+
+def show_pick():
+    st.caption("Before you test two headlines, see which one is likely to win. Learned from 11,590 real "
+               "Upworthy headline A/B tests (2013 to 2015) with a simple text model (no LLM).")
+    a = st.text_input("Headline A (current)", "Why We Need More Women In Science")
+    b = st.text_input("Headline B (new)", "9 Women Scientists Who Changed The World And You've Never Heard Of Them")
+    use_emb = st.checkbox("Also use meaning (embeddings): more accurate; downloads a 70 MB model the first time",
+                          value=False)
+    if a.strip() and b.strip():
+        try:
+            with st.spinner("Scoring..."):
+                prob, push, meta = pick(a, b, use_emb)
+        except ImportError:
+            st.error("Embeddings need fastembed: pip install 'effectcast[embeddings]'")
+            return
+        push = pd.Series(push).sort_values(key=abs, ascending=False).head(6)
+        winner = "B" if prob >= 0.5 else "A"
+        c1, c2 = st.columns(2)
+        c1.metric("Chance B gets more clicks than A", f"{100 * prob:.0f}%")
+        c2.metric("Pick", f"{winner} ({100 * max(prob, 1 - prob):.0f}% confident)")
+        fig = go.Figure(go.Bar(x=push.values, y=[NAMES.get(k, k) for k in push.index], orientation="h",
+                               marker_color=[BLUE if v > 0 else ORANGE for v in push.values]))
+        fig.update_layout(height=280, margin=dict(t=10, l=10), xaxis_title="pushes toward B (right) or A (left)",
+                          yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig)
+    st.caption("Checked on new tests, rules frozen first. Clear winners picked: text model 66.6% on 6,498 "
+               "tests (trained on 1,996) and 73.5% on 1,403 holdout tests (trained on 11,590); with embeddings "
+               "71.1% and 77.0%. Simple rules: older headline 58-59%, longer headline 54-55%. When it says 70%, "
+               "it is right about 70% of the time. Limits: news headlines from 2013-2015; same image assumed; "
+               "use it to choose what to test, not to skip the test.")
+
+
+with tab_pick:
+    show_pick()
+
+
+# ------------------------------------------------------------------ smart traffic (bandit)
+@st.cache_data(show_spinner=False)
+def split(headlines, impressions, clicks, start):
+    return allocate(headlines, impressions, clicks, start)
+
+
+with tab_smart:
+    st.caption("While the test runs, send more visitors to the headlines that look better (a bandit, the simplest "
+               "kind of reinforcement learning). Type your counts so far; use 0 before launch.")
+    counts = st.data_editor(
+        pd.DataFrame(dict(headline=["Why We Need More Women In Science",
+                                    "9 Women Scientists Who Changed The World And You've Never Heard Of Them",
+                                    "She Won A Nobel Prize. Her Husband Got The Credit."],
+                          impressions=[1000, 1000, 1000], clicks=[9, 16, 14])),
+        num_rows="dynamic", hide_index=True, key="counts")
+    start = st.radio("Starting belief", ["Text picker", "Embedding picker (more accurate)", "None (all equal)"],
+                     horizontal=True)
+    kind = {"Text picker": "text", "None (all equal)": "cold"}.get(start, "embeddings")
+    try:
+        ok = counts.dropna(how="all")
+        T = split(ok.headline.fillna("").tolist(), ok.impressions.tolist(), ok.clicks.tolist(), kind)
+    except ImportError:
+        st.error("The embedding picker needs fastembed: pip install 'effectcast[embeddings]'")
+    except (ValueError, TypeError) as err:
+        st.error(str(err))
+    else:
+        T = T.sort_values("next_share", ascending=False)
+        st.metric("Send most of the next visitors to", T.headline.iloc[0], f"{100 * T.next_share.iloc[0]:.0f}% of visitors",
+                  delta_color="off")
+        fig = go.Figure(go.Bar(x=100 * T.next_share, y=T.headline, orientation="h", marker_color=BLUE,
+                               text=[f"{100 * v:.0f}%" for v in T.next_share], textposition="auto"))
+        fig.update_layout(height=90 + 50 * len(T), margin=dict(t=10, l=10),
+                          xaxis_title="share of the next visitors (= chance it is the best headline, %)",
+                          yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig)
+        st.dataframe(pd.DataFrame({"headline": T.headline, "views": T.impressions, "clicks": T.clicks,
+                                   "likely click rate": [f"{100 * v:.2f}%" for v in T.expected_rate],
+                                   "80% range": [f"{100 * a:.2f}% to {100 * b:.2f}%" for a, b in zip(T.rate_lo, T.rate_hi)]}),
+                     hide_index=True)
+    st.caption("Simulated on 2,062 real Upworthy holdout tests, rules frozen first: 16.1% more clicks during the test "
+               "than an equal split, and the right headline kept slightly more often (70% vs 68%). A plain bandit "
+               "without the picker: 13.9%. If the picker were useless, the head start would cost about 2 points. "
+               "Limits: simulated from real tests, news headlines from 2013 to 2015, click rates near 1%.")

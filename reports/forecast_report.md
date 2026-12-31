@@ -9,10 +9,9 @@ runs. I ask whether an agent-based model (ABM) of shoppers, calibrated on the fi
 can forecast the effect at the end of the test, with honest uncertainty. On 79 real series from 67
 ASOS experiments, with all settings frozen before the backtest, the ABM reduced error by 26%
 compared with assuming the effect does not change (p = 0.007), matched the best statistical
-baseline (error 0.213 vs 0.214 percentage points), and gave well-calibrated 80% ranges. Its unique
-value is explanation: it separates a short novelty boost from the lasting effect. On fake tests with
-known answers, its forecast of the lasting effect had about one third of the baseline's error. Its
-main weakness is overconfidence when an effect changes in a way the model cannot represent.
+baseline (error 0.213 vs 0.214 percentage points), and gave well-calibrated 80% ranges. It also
+tries to separate a short novelty boost from the lasting effect, but a later check (2026-12-31, below)
+showed that this part can't be trusted. Its other main weakness is overconfidence when an effect changes in a way the model cannot represent.
 
 <a href="../images/forecast_results.png"><img src="../images/forecast_results.png" width="600" alt="Forecast error of each method on real ASOS tests"></a>
 
@@ -128,18 +127,38 @@ run on every push.
 Two lessons from building it. First, the returning-shopper range needed its own width: reusing the
 end-of-test width caught the truth only 50% of the time. Learned on fake tests and checked on 40 new
 ones, it reached 82.5%. Second, on real ASOS tests the model explains most effects as first-visit
-effects, so the returning-shopper effect is usually near zero. Because new customers keep arriving
-after a launch, advice is based on the end-of-test forecast, and the returning-shopper number is a
-caution signal (for example: ship, but keep a small holdout group). See the [decision memo](decision_memo.md) for a real
+effects, so the returning-shopper effect is usually near zero. The next check shows that this is mostly
+the model's starting belief, not evidence. So advice uses only the end-of-test forecast. See the [decision memo](decision_memo.md) for a real
 example: at day 37 of 131 the tool forecast +2.09% (80% range +1.93% to +2.26%); the final effect was
 +1.94%, while the early number read at face value was +2.37%.
+
+## Can the lasting effect be trusted? No (added 2026-12-31)
+
+The checks above compared the lasting effect with "nothing changes", which is a weak rival. I added a
+simpler one: always guess zero (`scripts/check_lasting_effect.py`, new made-up tests, known answers).
+
+| Average error (% points), 200 tests with ASOS-like sizes | Lasting effect | Effect at the end |
+| --- | --- | --- |
+| EffectCast | 0.24 | **0.12** |
+| Always zero | 0.28 | |
+| Half of the effect so far | **0.22** | |
+| Nothing changes | 0.67 | 0.27 |
+
+The tool's lasting effect stays near zero whatever the truth is, and its range never left out zero. For
+true lasting effects of 1% or more, the range was never right (107 tests). The likely reason: early data can't
+tell a slow fade from a lasting lift, so the model falls back on what it learned from ASOS, where
+effects are tiny. The number is now marked experimental and is not used for advice.
+
+The forecast for the end of the test held up. But it also gets too confident when lasting effects are
+far bigger than in ASOS: with true lasting effects of 2% to 3%, the 80% range was right in only about
+half of the tests. The tool now warns when an effect is bigger than in 95% of the ASOS tests.
 
 ## Discussion and limits
 
 A calibrated ABM did not beat a good statistical rule at forecasting the end of a test. That matches
 industry experience that simple early-value rules are hard to beat. The ABM's value is different:
-honest ranges and a split between novelty and lasting value, which is the number a team actually
-needs when deciding to ship. The main risk is a confident model of the wrong world: when effects jump
+honest ranges, a full path of the effect over time, and one shopper model that also plans tests before
+launch. The main risk is a confident model of the wrong world: when effects jump
 in ways the model cannot produce, it is overconfident.
 
 Limits: "final" means the end of the test (median 44 days), not months later; data is group-level,
@@ -148,6 +167,12 @@ for typical shopper values was chosen with a small amount of overlap between hal
 
 Next steps: user-level data, a "sudden change" block or model averaging with B2 to fix
 overconfidence, and other metrics.
+
+## Related work
+
+Li and Xie (2020) also used a "Buy Till You Die" model (BG/NBD) on short experiments to predict later
+treatment effects, with user-level data from Ant Financial. EffectCast works with group totals only, adds
+a novelty boost and early heavy users, and is checked on public tests from ASOS.
 
 ## References
 
@@ -158,3 +183,4 @@ overconfidence, and other metrics.
 - Athey, Chetty, Imbens and Kang (2019). The Surrogate Index. NBER.
 - Zhang et al. (2023). Evaluating the Surrogate Index as a Decision-Making Tool Using 200 A/B Tests at Netflix.
 - Rand and Rust (2011). Agent-based modeling in marketing: Guidelines for rigor. IJRM.
+- Li and Xie (2020). Auxiliary Decision-making for Controlled Experiments based on Mid-term Treatment Effect Prediction. DATA 2020.

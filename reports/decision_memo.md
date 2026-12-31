@@ -5,23 +5,20 @@
 
 ## Recommendation
 
-**Likely a win by the planned end. Much of it may come from shoppers' first visits; keep a small holdout group to confirm it lasts.**
+**Likely a win by the planned end. After launch, keep a small holdout group to check that it lasts.**
 
 | | Value | 80% range |
 | --- | --- | --- |
 | Effect so far (day 37) | +2.37% | +2.22% to +2.53% |
 | Expected at the planned end (day 131) | +2.09% | +1.93% to +2.26% |
-| Returning shoppers, once novelty is gone | +0.10% | -0.31% to +0.51% |
 
 ## Why
 
 - The effect is clearly positive today, but early effects in this kind of test usually shrink.
   The model expects it to settle near +2.09% by day 131, still clearly above zero.
-- The model reads the pattern as **novelty (early boost that fades)**. Much of the effect seems to come from shoppers' first
-  visits. New customers will keep getting that part after launch, but for returning shoppers the
-  effect is unclear (-0.31% to +0.51%).
+- The data looks like **novelty (early boost that fades)**, so part of the effect may still be excitement about something new.
 - So: ship, and keep a small holdout group (for example 5% of users) for a few months to check that
-  returning shoppers keep buying more.
+  the effect lasts. The model can't tell us that part.
 
 ## What actually happened (this is a backtest)
 
@@ -38,5 +35,4 @@ Reading the early number at face value (+2.37%) would have overstated the result
   80% of the time, with average error
   0.21 points (0.29 for "nothing changes").
 - Not every test is this clean: for test 79f97f the final effect landed just below the range.
-- The returning-shopper number was only checked on made-up tests with known answers.
 - Fine print: the model's learned priors include this test (the formal backtest left each test out).
